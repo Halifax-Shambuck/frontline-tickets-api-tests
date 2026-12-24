@@ -175,6 +175,29 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <!-- Allure reads categories.json from the results folder: it labels each failure by
+               cause (API down, contract violation, known defect) in the report. -->
+          <execution>
+            <id>copy-allure-categories</id>
+            <phase>generate-test-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/allure-results</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>src/test/allure</directory>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${maven-surefire-plugin.version}</version>
         <configuration>
@@ -192,6 +215,8 @@
           <reportVersion>${allure-commandline.version}</reportVersion>
           <resultsDirectory>allure-results</resultsDirectory>
           <reportDirectory>${project.build.directory}/allure-report</reportDirectory>
+          <!-- One self-contained index.html: opens from a download, no web server needed. -->
+          <singleFile>true</singleFile>
         </configuration>
       </plugin>
     </plugins>

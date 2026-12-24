@@ -67,14 +67,62 @@ jobs:
       # No continue-on-error and no "|| true": a failing test fails this step and the build.
       - name: Run the test suite in its container
         run: |
-          mkdir -p target
+          # Created by the runner, so later steps can add report files next to the container's.
+          mkdir -p target/allure-results
           docker run --rm \
             --add-host=host.docker.internal:host-gateway \
             -v "$PWD/target:/suite/target" \
             frontline-api-tests \
             "-Dapi.baseUri=http://host.docker.internal:$API_PORT"
 
-      # Runs even when tests failed, so the failure detail is always available.
+      # The report steps run even when tests failed: that is when the report matters most.
+      - name: Describe this run in the report
+        if: ${{ !cancelled() }}
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          cat > target/allure-results/environment.properties <<EOF
+          API.repository=${API_REPO}
+          API.version=${API_REF}
+          API.base.uri=http://host.docker.internal:${API_PORT}
+          Suite.commit=${GITHUB_SHA}
+          Suite.branch=${GITHUB_REF_NAME}
+          EOF
+          jq -n --arg url "$RUN_URL" --arg number "$RUN_NUMBER" \
+            '{name: "GitHub Actions", type: "github", buildName: ("API tests #" + $number),
+              buildUrl: $url, buildOrder: ($number | tonumber),
+              reportName: "Frontline Tickets API tests"}' \
+            > target/allure-results/executor.json
+
+      - name: Generate the Allure report
+        if: ${{ !cancelled() }}
+        run: mvn -B -q allure:report
+
+      - name: Summarise results on the run page
+        if: ${{ !cancelled() }}
+        run: |
+          stats=target/allure-report/summary.json
+          {
+            echo "## Frontline Tickets API tests: $(jq -r '.status' "$stats")"
+            echo
+            echo "| Passed | Failed | Broken | Skipped (known defects) | Total |"
+            echo "|---|---|---|---|---|"
+            jq -r '.stats | "| \(.passed) | \(.failed) | \(.broken) | \(.skipped) | \(.total) |"' "$stats"
+            echo
+            echo "Open the **allure-report** artifact below (one HTML file) for every test's"
+            echo "request, response and failure detail. API under test: \`${API_REF}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the Allure report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: allure-report
+          path: target/allure-report/index.html
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Publish Allure results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

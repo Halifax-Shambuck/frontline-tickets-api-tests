@@ -1,0 +1,20 @@
+[
+  {
+    "name": "API unreachable (the API was down or the address was wrong)",
+    "matchedStatuses": ["failed", "broken"],
+    "messageRegex": "(?s).*(Connection refused|ConnectException|connect timed out|UnknownHostException).*"
+  },
+  {
+    "name": "Contract violation (wrong status, header or body)",
+    "matchedStatuses": ["failed"]
+  },
+  {
+    "name": "Known contract defects (disabled until the API is fixed)",
+    "matchedStatuses": ["skipped"],
+    "messageRegex": "(?s).*DEF-\\d+.*"
+  },
+  {
+    "name": "Test code error (the suite itself broke, not the API)",
+    "matchedStatuses": ["broken"]
+  }
+]
