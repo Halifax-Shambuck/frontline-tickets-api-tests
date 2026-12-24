@@ -1,0 +1,4 @@
+scenario,filler,length
+one character below the minimum,a,15
+one character above the maximum,a,129
+a character outside letters digits and hyphen,_,20

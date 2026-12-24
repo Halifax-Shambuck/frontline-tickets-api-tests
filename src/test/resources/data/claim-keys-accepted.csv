@@ -1,0 +1,3 @@
+scenario,filler,length
+shortest allowed key,a,16
+longest allowed key,a,128

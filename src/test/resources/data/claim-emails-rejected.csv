@@ -1,0 +1,5 @@
+scenario,buyerEmail
+empty email,""
+no at sign,not-an-email
+no domain after the at sign,ama@
+email missing (null),
