@@ -1,0 +1,4 @@
+scenario,name,price,capacity,invalidField
+capacity one below the minimum,Zero seats,1.00,0,capacity
+price one cent below zero,Negative price,-0.01,1,price
+empty name,"",1.00,1,name

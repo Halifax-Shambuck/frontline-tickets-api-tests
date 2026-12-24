@@ -3,6 +3,7 @@ package com.frontline.tickets.apitests;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.matchesPattern;
 
+import com.frontline.tickets.apitests.model.TicketTypeRequest;
 import com.frontline.tickets.apitests.support.ApiErrors;
 import com.frontline.tickets.apitests.support.ApiSpecs;
 import com.frontline.tickets.apitests.support.Endpoints;
@@ -10,6 +11,7 @@ import com.frontline.tickets.apitests.support.Fixtures;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Issue;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -55,6 +57,19 @@ class KnownDefectsTest {
     given().spec(ApiSpecs.json()).body("{\"name\":")
         .when().post(Endpoints.EVENTS)
         .then().spec(ApiErrors.apiError(400));
+  }
+
+  @Test
+  @Issue("DEF-3")
+  @Disabled("DEF-3: capacity is optional in the contract, but leaving it out gives a 400")
+  @DisplayName("DEF-3 a ticket type without capacity is accepted, as the contract allows")
+  void ticketTypeWithoutCapacityIsAccepted() {
+    long eventId = fixtures.createEvent();
+    TicketTypeRequest noCapacity = new TicketTypeRequest("No limit", BigDecimal.TEN, null);
+
+    given().spec(ApiSpecs.json()).body(noCapacity)
+        .when().post(Endpoints.TICKET_TYPES, eventId)
+        .then().statusCode(201);
   }
 
   @Test

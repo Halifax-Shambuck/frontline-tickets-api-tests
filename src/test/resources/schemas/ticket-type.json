@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "TicketTypeResponse",
+  "description": "From the API contract (docs/openapi.yaml). A tier is a ticket type; extra tier fields are allowed.",
+  "type": "object",
+  "required": ["id", "eventId", "name", "price", "capacity"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "eventId": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "price": { "type": "number", "minimum": 0 },
+    "capacity": { "type": "integer", "minimum": 1 }
+  }
+}

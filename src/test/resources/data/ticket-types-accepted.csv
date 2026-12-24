@@ -1,0 +1,3 @@
+scenario,price,capacity
+lowest capacity and free,0.00,1
+lowest capacity and lowest non-zero price,0.01,1
