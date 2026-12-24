@@ -45,6 +45,12 @@ public final class Fixtures implements AfterEachCallback {
     createdEventIds.add(eventId);
   }
 
+  /** A new event with one ticket type of the given capacity: the usual start for claim tests. */
+  public TicketTypeRef createTicketTypeOnNewEvent(int capacity) {
+    long eventId = createEvent();
+    return new TicketTypeRef(eventId, createTicketType(eventId, capacity));
+  }
+
   public long createTicketType(long eventId, int capacity) {
     return createTicketType(eventId, TestData.aTicketType(capacity));
   }

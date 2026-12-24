@@ -34,7 +34,7 @@ public final class TestData {
     return new TicketTypeRequest("Standard " + shortId(), STANDARD_PRICE, capacity);
   }
 
-  private static String shortId() {
+  public static String shortId() {
     return UUID.randomUUID().toString().substring(0, 8);
   }
 }
