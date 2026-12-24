@@ -1,0 +1,22 @@
+# Build output, including allure-results and surefire reports
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Postman local values must never be committed
+*.postman_globals.json
+*.local.postman_environment.json
+
+# Allure CLI working directory
+.allure/
+allure-report/
