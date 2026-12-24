@@ -1,0 +1,93 @@
+name: API tests
+
+# Every push on any branch, every pull request, and on demand: a regression is caught before it
+# reaches the website, never after.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The API under test, pinned to its release tag (commit 3164b42) so a run is reproducible.
+  # Point it at a newer tag deliberately to test a new API version.
+  API_REPO: Halifax-Shambuck/frontline-tickets-claims-api
+  API_REF: se06-final
+  API_PORT: "8080"
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the test suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check out the API under test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.API_REPO }}
+          ref: ${{ env.API_REF }}
+          path: api
+
+      - name: Set up Java 21 for the API
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: api/pom.xml
+
+      - name: Build the API
+        run: mvn -B -q -f api/pom.xml package -DskipTests
+
+      - name: Start the API
+        run: |
+          nohup java -jar api/target/events-api-1.0.0.jar --server.port="$API_PORT" \
+            > api.log 2>&1 &
+
+      # Entry criterion (TESTPLAN section 9): do not run tests against an API that is not up.
+      - name: Wait until the API answers
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS "http://localhost:$API_PORT/api/events" > /dev/null; then
+              echo "API is up after $attempt attempt(s)"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API did not answer within 60 seconds" >&2
+          exit 1
+
+      - name: Build the test suite image
+        run: docker build -t frontline-api-tests .
+
+      # No continue-on-error and no "|| true": a failing test fails this step and the build.
+      - name: Run the test suite in its container
+        run: |
+          mkdir -p target
+          docker run --rm \
+            --add-host=host.docker.internal:host-gateway \
+            -v "$PWD/target:/suite/target" \
+            frontline-api-tests \
+            "-Dapi.baseUri=http://host.docker.internal:$API_PORT"
+
+      # Runs even when tests failed, so the failure detail is always available.
+      - name: Publish Allure results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: allure-results
+          path: target/allure-results
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish API log on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-log
+          path: api.log
+          retention-days: 7
