@@ -26,6 +26,12 @@ public final class ClaimCalls {
         .when().get(Endpoints.CLAIMS, ticketType.eventId(), ticketType.ticketTypeId());
   }
 
+  public static Response cancel(TicketTypeRef ticketType, long claimId) {
+    return given().spec(ApiSpecs.json())
+        .when().put(Endpoints.CANCELLATION,
+            ticketType.eventId(), ticketType.ticketTypeId(), claimId);
+  }
+
   /** Issues a claim that a test needs as a precondition, and returns its id. */
   public static long issued(TicketTypeRef ticketType) {
     return claim(ticketType, ClaimAttempt.fresh())
