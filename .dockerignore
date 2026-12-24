@@ -1,0 +1,10 @@
+# Only pom.xml and src/ are needed to build and run the suite.
+.git
+.github
+target
+postman
+docs
+*.md
+.idea
+.vscode
+*.iml
