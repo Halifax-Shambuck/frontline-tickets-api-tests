@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "ApiError",
+  "description": "The contract's one error shape for 400, 404, 409 and 422. Extra fields are allowed.",
+  "type": "object",
+  "required": ["timestamp", "status", "error", "message", "fields", "code"],
+  "properties": {
+    "timestamp": { "type": "string", "minLength": 1 },
+    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+    "error": { "type": "string", "minLength": 1 },
+    "message": { "type": "string", "minLength": 1 },
+    "fields": {
+      "type": "object",
+      "description": "Field name to problem; empty when the error is not about a field.",
+      "additionalProperties": { "type": "string" }
+    },
+    "code": {
+      "type": "string",
+      "enum": [
+        "NOT_FOUND",
+        "VALIDATION_FAILED",
+        "SOLD_OUT",
+        "IDEMPOTENCY_KEY_IN_FLIGHT",
+        "IDEMPOTENCY_KEY_REUSED"
+      ]
+    }
+  }
+}

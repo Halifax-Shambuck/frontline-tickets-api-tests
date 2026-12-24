@@ -3,9 +3,11 @@ package com.frontline.tickets.apitests.support;
 import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.HttpClientConfig;
+import io.restassured.config.JsonConfig;
 import io.restassured.config.LogConfig;
 import io.restassured.config.RestAssuredConfig;
 import io.restassured.http.ContentType;
+import io.restassured.path.json.config.JsonPathConfig.NumberReturnType;
 import io.restassured.specification.RequestSpecification;
 
 /**
@@ -38,6 +40,8 @@ public final class ApiSpecs {
   private static RestAssuredConfig config() {
     return RestAssuredConfig.config()
         .logConfig(LogConfig.logConfig().enableLoggingOfRequestAndResponseIfValidationFails())
+        // Prices such as 0.01 would be read as float by default and compare inexactly.
+        .jsonConfig(JsonConfig.jsonConfig().numberReturnType(NumberReturnType.BIG_DECIMAL))
         .httpClient(HttpClientConfig.httpClientConfig()
             .setParam("http.connection.timeout", CONNECT_TIMEOUT_MILLIS)
             .setParam("http.socket.timeout", READ_TIMEOUT_MILLIS));

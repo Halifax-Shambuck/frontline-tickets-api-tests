@@ -4,6 +4,8 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.is;
 
+import com.frontline.tickets.apitests.model.EventRequest;
+import com.frontline.tickets.apitests.model.TicketTypeRequest;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -25,18 +27,31 @@ public final class Fixtures implements AfterEachCallback {
   private final List<Long> createdEventIds = new ArrayList<>();
 
   public long createEvent() {
+    return createEvent(TestData.anEvent());
+  }
+
+  public long createEvent(EventRequest event) {
     long eventId = given().spec(ApiSpecs.json())
-        .body(TestData.anEvent())
+        .body(event)
         .post(Endpoints.EVENTS)
         .then().statusCode(CREATED)
         .extract().jsonPath().getLong("id");
-    createdEventIds.add(eventId);
+    cleanUpEvent(eventId);
     return eventId;
   }
 
+  /** For an event a test created itself through the endpoint under test. */
+  public void cleanUpEvent(long eventId) {
+    createdEventIds.add(eventId);
+  }
+
   public long createTicketType(long eventId, int capacity) {
+    return createTicketType(eventId, TestData.aTicketType(capacity));
+  }
+
+  public long createTicketType(long eventId, TicketTypeRequest ticketType) {
     return given().spec(ApiSpecs.json())
-        .body(TestData.aTicketType(capacity))
+        .body(ticketType)
         .post(Endpoints.TICKET_TYPES, eventId)
         .then().statusCode(CREATED)
         .extract().jsonPath().getLong("id");

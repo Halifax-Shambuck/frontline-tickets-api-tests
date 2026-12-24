@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "EventResponse",
+  "description": "From the API contract (docs/openapi.yaml). Extra fields are allowed, so additive changes such as tiers do not break it.",
+  "type": "object",
+  "required": ["id", "name", "venue", "startsAt"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "venue": { "type": "string", "minLength": 1 },
+    "startsAt": {
+      "type": "string",
+      "description": "Contract says date-time; the API omits the offset (DEF-1), checked separately. Here: a date and time.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    }
+  }
+}
