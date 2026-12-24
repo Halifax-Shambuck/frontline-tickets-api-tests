@@ -65,8 +65,9 @@ class ClaimRetrySafetyTest {
         () -> assertEquals(original.header("Location"), retry.header("Location")),
         () -> assertEquals(original.jsonPath().getMap(""), retry.jsonPath().getMap("")));
     // The decisive check: what was stored, not what was answered.
+    // DEMO (demo/red-build only): deliberately wrong, expects 2 stored claims, to show a red build.
     ClaimCalls.list(ticketType).then().statusCode(200)
-        .body("$", hasSize(1))
+        .body("$", hasSize(2))
         .body("id", contains(original.jsonPath().getInt("id")));
   }
 
